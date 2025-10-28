@@ -1,0 +1,2110 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MERG Airdrop Claim</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.8.0/dist/ethers.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0a;
+            min-height: 100%;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        /* Animated Background */
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: 
+                radial-gradient(circle at 25% 25%, #ff006622 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, #00ff6622 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, #6600ff22 0%, transparent 50%),
+                linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 25%, #0a1a0a 50%, #1a1a0a 75%, #0a0a1a 100%);
+            animation: bgShift 15s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { 
+                background: 
+                    radial-gradient(circle at 25% 25%, #ff006622 0%, transparent 50%),
+                    radial-gradient(circle at 75% 75%, #00ff6622 0%, transparent 50%),
+                    radial-gradient(circle at 50% 50%, #6600ff22 0%, transparent 50%),
+                    linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 25%, #0a1a0a 50%, #1a1a0a 75%, #0a0a1a 100%);
+            }
+            33% { 
+                background: 
+                    radial-gradient(circle at 75% 25%, #00ff6622 0%, transparent 50%),
+                    radial-gradient(circle at 25% 75%, #6600ff22 0%, transparent 50%),
+                    radial-gradient(circle at 50% 50%, #ff006622 0%, transparent 50%),
+                    linear-gradient(135deg, #0a0a1a 0%, #1a1a0a 25%, #0a1a1a 50%, #1a0a0a 75%, #0a0a0a 100%);
+            }
+            66% { 
+                background: 
+                    radial-gradient(circle at 50% 75%, #6600ff22 0%, transparent 50%),
+                    radial-gradient(circle at 25% 25%, #ff006622 0%, transparent 50%),
+                    radial-gradient(circle at 75% 50%, #00ff6622 0%, transparent 50%),
+                    linear-gradient(135deg, #1a0a1a 0%, #0a1a0a 25%, #1a1a0a 50%, #0a0a1a 75%, #1a0a0a 100%);
+            }
+        }
+
+        /* Fast-moving grid overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            z-index: -2;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.15) 1px, transparent 1px),
+                linear-gradient(rgba(255, 0, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px, 40px 40px, 120px 120px, 120px 120px;
+            animation: gridRush 8s linear infinite;
+        }
+
+        @keyframes gridRush {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-40px, -40px) rotate(2deg); }
+        }
+
+        /* Floating energy particles */
+        .energy-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .energy-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #00ffff;
+            border-radius: 50%;
+            box-shadow: 
+                0 0 10px #00ffff,
+                0 0 20px #00ffff,
+                0 0 30px #00ffff;
+        }
+
+        .energy-particle.pink {
+            background: #ff00ff;
+            box-shadow: 
+                0 0 10px #ff00ff,
+                0 0 20px #ff00ff,
+                0 0 30px #ff00ff;
+        }
+
+        .energy-particle.green {
+            background: #00ff66;
+            box-shadow: 
+                0 0 10px #00ff66,
+                0 0 20px #00ff66,
+                0 0 30px #00ff66;
+        }
+
+        /* Main container */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Neon title */
+        .title {
+            font-size: 4rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff66);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.5),
+                0 0 40px rgba(255, 0, 255, 0.3),
+                0 0 60px rgba(0, 255, 102, 0.2);
+            animation: titleGlow 3s ease-in-out infinite alternate,
+                       gradientShift 4s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            from {
+                text-shadow: 
+                    0 0 20px rgba(0, 255, 255, 0.5),
+                    0 0 40px rgba(255, 0, 255, 0.3),
+                    0 0 60px rgba(0, 255, 102, 0.2);
+            }
+            to {
+                text-shadow: 
+                    0 0 30px rgba(0, 255, 255, 0.8),
+                    0 0 60px rgba(255, 0, 255, 0.6),
+                    0 0 90px rgba(0, 255, 102, 0.4);
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Main card */
+        .airdrop-card {
+            background: rgba(10, 10, 10, 0.9);
+            border: 2px solid;
+            border-image: linear-gradient(45deg, #00ffff, #ff00ff, #00ff66, #00ffff) 1;
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 
+                0 0 40px rgba(0, 255, 255, 0.3),
+                0 0 80px rgba(255, 0, 255, 0.2),
+                inset 0 0 40px rgba(0, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .airdrop-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff66, #00ffff);
+            border-radius: 24px;
+            z-index: -1;
+            animation: borderRotate 4s linear infinite;
+        }
+
+        @keyframes borderRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .airdrop-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 10, 0.9);
+            border-radius: 22px;
+            z-index: -1;
+        }
+
+        /* Status display */
+        .status-display {
+            margin-bottom: 2rem;
+        }
+
+        .connected-address {
+            color: #00ffff;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .claim-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #00ff66;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(0, 255, 102, 0.6);
+        }
+
+        .claim-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-connect {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            box-shadow: 
+                0 0 20px rgba(102, 126, 234, 0.4),
+                0 10px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-connect:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 0 30px rgba(102, 126, 234, 0.6),
+                0 15px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-claim {
+            background: linear-gradient(45deg, #00ff66, #00ffff);
+            color: #000;
+            border: 2px solid rgba(0, 255, 102, 0.5);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 102, 0.4),
+                0 10px 20px rgba(0, 255, 102, 0.2);
+        }
+
+        .btn-claim:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 102, 0.6),
+                0 15px 30px rgba(0, 255, 102, 0.3);
+        }
+
+        .btn-claim:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* Success/Error states */
+        .status-success {
+            color: #00ff66;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+            margin-top: 1rem;
+        }
+
+        .status-error {
+            color: #ff0066;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(255, 0, 102, 0.5);
+            margin-top: 1rem;
+        }
+
+        .status-info {
+            color: #00ffff;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+            margin-top: 1rem;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Claimed badge */
+        .claimed-badge {
+            background: linear-gradient(45deg, #00ff66, #00ffff);
+            color: #000;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 102, 0.4),
+                0 10px 20px rgba(0, 255, 102, 0.2);
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Floating Navigation */
+        .floating-nav {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 1rem 2rem;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.2),
+                0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            border-color: rgba(0, 255, 255, 0.5);
+            color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border-color: transparent;
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        /* Page Content */
+        .page-content {
+            width: 100%;
+            min-height: 100%;
+            padding-top: 6rem;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff66);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.5),
+                0 0 40px rgba(255, 0, 255, 0.3);
+            animation: gradientShift 4s ease-in-out infinite;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Home Page Styles */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+        }
+
+        .protocol-text {
+            color: #00ff66;
+            text-shadow: 0 0 30px rgba(0, 255, 102, 0.6);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .feature-pill {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #00ffff;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-icon {
+            font-size: 1.2rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #00ff66, #00ffff);
+            color: #000;
+            border: 2px solid rgba(0, 255, 102, 0.5);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 102, 0.4),
+                0 10px 20px rgba(0, 255, 102, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 102, 0.6),
+                0 15px 30px rgba(0, 255, 102, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #00ffff;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.2),
+                0 10px 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.4),
+                0 15px 30px rgba(0, 255, 255, 0.2);
+        }
+
+        /* Tech Grid */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tech-card {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .tech-card:hover::before {
+            left: 100%;
+        }
+
+        .tech-card:hover {
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .tech-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-card h3 {
+            color: #00ffff;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .tech-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        /* About Page Styles */
+        .about-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .about-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .about-section {
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: #00ffff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .section-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+        }
+
+        .tech-details {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .tech-detail-card {
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid rgba(255, 0, 255, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .tech-detail-card h3 {
+            color: #ff00ff;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        .tech-detail-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        /* Token Info Styles */
+        .token-info {
+            display: grid;
+            gap: 3rem;
+        }
+
+        .token-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(0, 255, 102, 0.1);
+            border: 1px solid rgba(0, 255, 102, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #00ff66;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .token-utility h3,
+        .token-distribution h3 {
+            color: #00ff66;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .utility-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .utility-list li {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0.8rem;
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .utility-list li::before {
+            content: '⚡';
+            position: absolute;
+            left: 0;
+            color: #00ffff;
+        }
+
+        .distribution-chart {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .distribution-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .distribution-bar {
+            height: 20px;
+            border-radius: 10px;
+            min-width: 60px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .distribution-item span {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        /* Staking Page Styles */
+        .staking-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .staking-card {
+            background: rgba(10, 10, 10, 0.9);
+            border: 2px solid;
+            border-image: linear-gradient(45deg, #00ffff, #ff00ff, #00ff66, #00ffff) 1;
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 
+                0 0 40px rgba(0, 255, 255, 0.2),
+                0 0 80px rgba(255, 0, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .staking-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff66, #00ffff);
+            border-radius: 24px;
+            z-index: -1;
+            animation: borderRotate 6s linear infinite;
+        }
+
+        .staking-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 10, 0.9);
+            border-radius: 22px;
+            z-index: -1;
+        }
+
+        .card-title {
+            color: #00ffff;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .balance-display,
+        .rewards-display {
+            margin-bottom: 1.5rem;
+        }
+
+        .balance-label,
+        .reward-label {
+            color: rgba(255, 255, 255, 0.8);
+            margin-right: 0.5rem;
+        }
+
+        .balance-value,
+        .reward-value {
+            color: #00ff66;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+        }
+
+        .reward-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stake-input,
+        .contract-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        .stake-input:focus,
+        .contract-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-stake {
+            background: linear-gradient(45deg, #00ff66, #00ffff);
+            color: #000;
+        }
+
+        .btn-approve {
+            background: linear-gradient(45deg, #ffff00, #ff6600);
+            color: #000;
+        }
+
+        .btn-withdraw {
+            background: linear-gradient(45deg, #ff00ff, #6600ff);
+            color: #fff;
+        }
+
+        .btn-transfer {
+            background: linear-gradient(45deg, #00ffff, #0066ff);
+            color: #fff;
+        }
+
+        .contract-info {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            color: #00ff66;
+            font-weight: 600;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .floating-nav {
+                top: 1rem;
+                left: 1rem;
+                right: 1rem;
+                transform: none;
+                padding: 1rem;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .page-content {
+                padding-top: 8rem;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .page-title {
+                font-size: 2.5rem;
+            }
+            
+            .airdrop-card,
+            .staking-card {
+                padding: 2rem;
+                margin: 1rem;
+            }
+            
+            .claim-amount {
+                font-size: 2rem;
+            }
+
+            .tech-grid,
+            .staking-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-features {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .token-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body><!-- Animated Background Layers -->
+  <div class="cyber-bg"></div>
+  <div class="grid-overlay"></div>
+  <div class="energy-particles" id="particles"></div><!-- Floating Navigation -->
+  <nav class="floating-nav" id="floating-nav">
+   <div class="nav-container">
+    <div class="nav-logo"><span class="logo-text">MGC</span>
+    </div>
+    <div class="nav-links"><button class="nav-btn active" data-page="home">Home</button> <button class="nav-btn" data-page="about">About</button> <button class="nav-btn" data-page="airdrop">Airdrop</button> <button class="nav-btn" data-page="staking">Staking</button>
+    </div>
+   </div>
+  </nav>
+  <div class="container"><!-- HOME PAGE -->
+   <div class="page-content" id="home-page">
+    <div class="hero-section">
+     <h1 class="hero-title"><span class="gradient-text">MergeCore</span> <span class="protocol-text">Protocol</span></h1>
+     <p class="hero-subtitle">The Quantum-Safe State Channel Network for the Post-Blockchain Era</p>
+     <div class="hero-features">
+      <div class="feature-pill"><span class="feature-icon">⚡</span> <span>10,000+ TPS</span>
+      </div>
+      <div class="feature-pill"><span class="feature-icon">🔒</span> <span>Quantum-Safe</span>
+      </div>
+      <div class="feature-pill"><span class="feature-icon">🌐</span> <span>State Channel Merging</span>
+      </div>
+     </div>
+     <div class="hero-actions"><button class="btn btn-primary" onclick="navigateToPage('airdrop')"> Claim Airdrop </button> <button class="btn btn-secondary" onclick="navigateToPage('about')"> Learn More </button>
+     </div>
+    </div>
+    <div class="tech-grid">
+     <div class="tech-card">
+      <div class="tech-icon">
+       🔗
+      </div>
+      <h3>State Channel Graph Merging</h3>
+      <p>Merge thousands of off-chain transactions into a single verifiable proof</p>
+     </div>
+     <div class="tech-card">
+      <div class="tech-icon">
+       🔐
+      </div>
+      <h3>Quantum-Resistant Security</h3>
+      <p>Post-quantum cryptography protecting against future threats</p>
+     </div>
+     <div class="tech-card">
+      <div class="tech-icon">
+       ⏱️
+      </div>
+      <h3>Temporal Compression</h3>
+      <p>Ultra-fast verification without timestamp dependencies</p>
+     </div>
+     <div class="tech-card">
+      <div class="tech-icon">
+       🔄
+      </div>
+      <h3>Self-Destruct Resurrection</h3>
+      <p>Smart contract upgradeability without proxy patterns</p>
+     </div>
+    </div>
+   </div><!-- ABOUT PAGE -->
+   <div class="page-content hidden" id="about-page">
+    <div class="about-header">
+     <h1 class="page-title">About MergeCore Protocol</h1>
+     <p class="page-subtitle">Revolutionary blockchain technology for the quantum era</p>
+    </div>
+    <div class="about-content">
+     <section class="about-section">
+      <h2 class="section-title">The Vision</h2>
+      <p class="section-text">MergeCore Protocol (MGC) represents a paradigm shift in blockchain architecture. Instead of treating blockchain as a static ledger, MergeCore treats it as a dynamic, compressible, and evolvable network state capable of handling the demands of tomorrow's digital economy.</p>
+     </section>
+     <section class="about-section">
+      <h2 class="section-title">Core Technologies</h2>
+      <div class="tech-details">
+       <div class="tech-detail-card">
+        <h3>State Channel Graph Merging (SCGM)</h3>
+        <p>Allows multiple independent payment/state channels to merge into a single state-tree without syncing on-chain. Uses Merkleized State Graphs to validate merges, enabling 10,000+ off-chain updates to compress into 1 on-chain verification.</p>
+       </div>
+       <div class="tech-detail-card">
+        <h3>Deterministic Wallet Entropy Inversion (DWEI)</h3>
+        <p>Flips key derivation logic — entropy is verified from wallet structure. No private key exposure required, enabling proof-based identity and delegated wallet recovery.</p>
+       </div>
+       <div class="tech-detail-card">
+        <h3>On-Chain Temporal Compression (OTC)</h3>
+        <p>Removes the need for block timestamps entirely. Blocks are ordered by deterministic interval proofs using Merkle Temporal Proofs (MTPs), saving ~15% block size.</p>
+       </div>
+       <div class="tech-detail-card">
+        <h3>Self-Destruct Resurrection (SDR)</h3>
+        <p>Smart contracts can "die" and be reborn at the same address using CREATE2 + salt replay. Enables upgradeability without proxy patterns while preserving all state changes.</p>
+       </div>
+       <div class="tech-detail-card">
+        <h3>Quantum-Resistant Hash Reversal Proofs (QRHRP)</h3>
+        <p>A cryptographic primitive for quantum-safe verification. Quantum verifier can prove hash reversal without revealing preimage, resistant to Grover's algorithm.</p>
+       </div>
+      </div>
+     </section>
+     <section class="about-section">
+      <h2 class="section-title">MERG Token</h2>
+      <div class="token-info">
+       <div class="token-stats">
+        <div class="stat-card">
+         <div class="stat-value">
+          100M
+         </div>
+         <div class="stat-label">
+          Total Supply
+         </div>
+        </div>
+        <div class="stat-card">
+         <div class="stat-value">
+          $MERG
+         </div>
+         <div class="stat-label">
+          Symbol
+         </div>
+        </div>
+        <div class="stat-card">
+         <div class="stat-value">
+          ERC-20
+         </div>
+         <div class="stat-label">
+          Standard
+         </div>
+        </div>
+       </div>
+       <div class="token-utility">
+        <h3>Token Utility</h3>
+        <ul class="utility-list">
+         <li><strong>Transaction Fees:</strong> Pay gas for state merges &amp; compression</li>
+         <li><strong>Staking:</strong> Validators stake MERG to secure QHPN</li>
+         <li><strong>Entropy Pools:</strong> Stakers earn rewards from wallet entropy validation</li>
+         <li><strong>Governance:</strong> Holders vote on SDR upgrades &amp; protocol direction</li>
+         <li><strong>Developer Incentives:</strong> Developers earn $MERG bounties for building modules</li>
+        </ul>
+       </div>
+       <div class="token-distribution">
+        <h3>Token Distribution</h3>
+        <div class="distribution-chart">
+         <div class="distribution-item">
+          <div class="distribution-bar" style="width: 25%; background: #00ffff;"></div><span>Public Sale (25%)</span>
+         </div>
+         <div class="distribution-item">
+          <div class="distribution-bar" style="width: 25%; background: #ff00ff;"></div><span>Validator Incentives (25%)</span>
+         </div>
+         <div class="distribution-item">
+          <div class="distribution-bar" style="width: 15%; background: #00ff66;"></div><span>Core Team (15%)</span>
+         </div>
+         <div class="distribution-item">
+          <div class="distribution-bar" style="width: 15%; background: #ffff00;"></div><span>Treasury (15%)</span>
+         </div>
+         <div class="distribution-item">
+          <div class="distribution-bar" style="width: 10%; background: #ff6600;"></div><span>Developer Grants (10%)</span>
+         </div>
+         <div class="distribution-item">
+          <div class="distribution-bar" style="width: 10%; background: #6600ff;"></div><span>Advisors &amp; Partnerships (10%)</span>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+    </div>
+   </div><!-- AIRDROP PAGE -->
+   <div class="page-content hidden" id="airdrop-page">
+    <h1 class="page-title" id="app-title">MERG AIRDROP</h1>
+    <div class="airdrop-card" id="main-card">
+     <div id="connect-section">
+      <p class="claim-label" id="claim-description">Connect your wallet to claim your MERG tokens!</p><button class="btn btn-connect" id="connect-btn"> Connect Wallet </button>
+     </div>
+     <div id="claim-section" class="hidden">
+      <div class="status-display">
+       <div class="connected-address" id="connected-address"></div>
+       <div class="claim-amount" id="claim-amount">
+        0
+       </div>
+       <div class="claim-label">
+        MERG Tokens Available
+       </div>
+      </div>
+      <div id="claim-button-container"><button class="btn btn-claim" id="claim-btn"> Claim Airdrop </button>
+      </div>
+      <div id="claimed-container" class="hidden">
+       <div class="claimed-badge">
+        ✅ Already Claimed
+       </div>
+      </div>
+     </div>
+     <div id="status-message"></div>
+    </div>
+   </div><!-- STAKING PAGE -->
+   <div class="page-content hidden" id="staking-page">
+    <h1 class="page-title">MERG Token Staking</h1>
+    <div id="staking-connect-section">
+     <div class="staking-card">
+      <p class="claim-label">Connect your wallet to start staking MERG tokens!</p><button class="btn btn-connect" id="staking-connect-btn"> Connect Wallet </button>
+     </div>
+    </div>
+    <div id="staking-interface" class="hidden">
+     <div class="staking-grid"><!-- Stake Tokens Card -->
+      <div class="staking-card">
+       <h3 class="card-title">Stake Tokens</h3>
+       <div class="balance-display"><span class="balance-label">MERG Balance:</span> <span class="balance-value" id="staking-token-balance">0.00</span>
+       </div>
+       <div class="input-group"><input type="number" id="staking-stake-amount" placeholder="Amount to stake" class="stake-input"> <button class="btn btn-approve hidden" id="staking-approve-btn">Approve Tokens First</button> <button class="btn btn-stake" id="staking-stake-btn">Stake Tokens</button>
+       </div>
+      </div><!-- Rewards Card -->
+      <div class="staking-card">
+       <h3 class="card-title">Your Rewards</h3>
+       <div class="rewards-display">
+        <div class="reward-item"><span class="reward-label">Staked:</span> <span class="reward-value" id="staking-staked-balance">0.00</span>
+        </div>
+        <div class="reward-item"><span class="reward-label">Earned:</span> <span class="reward-value" id="staking-earned-rewards">0.00</span>
+        </div>
+       </div>
+       <div class="reward-actions"><button class="btn btn-claim" id="staking-claim-rewards-btn">Claim Rewards</button>
+       </div>
+       <div class="input-group"><input type="number" id="staking-withdraw-amount" placeholder="Amount to withdraw" class="stake-input"> <button class="btn btn-withdraw" id="staking-withdraw-btn">Withdraw Staked Tokens</button>
+       </div>
+      </div><!-- Transfer Card -->
+      <div class="staking-card">
+       <h3 class="card-title">Transfer MERG</h3>
+       <div class="input-group"><input type="text" id="staking-transfer-to" placeholder="Recipient address (0x...)" class="stake-input"> <input type="number" id="staking-transfer-amount" placeholder="Amount to send" class="stake-input"> <button class="btn btn-transfer" id="staking-transfer-btn">Send MERG Tokens</button>
+       </div>
+       <div id="staking-transfer-status" class="hidden"></div>
+      </div><!-- Contract Info Card -->
+      <div class="staking-card">
+       <h3 class="card-title">Contract Information</h3>
+       <div class="contract-info">
+        <div class="info-item"><span class="info-label">Staking Contract:</span> <input type="text" id="staking-contract-address-input" class="contract-input" readonly>
+        </div>
+        <div class="info-item"><span class="info-label">Total Staked:</span> <span class="info-value" id="staking-total-staked">Loading...</span>
+        </div>
+        <div class="info-item"><span class="info-label">Reward Rate:</span> <span class="info-value" id="staking-reward-rate">10% APY</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div id="staking-alerts-container"></div>
+   </div>
+  </div>
+  <script>
+        // Contract configuration
+        const AIRDROP_ADDRESS = "0xD6E9CAE7143Befa83204325F9e62040645ef350E";
+        const AIRDROP_ABI = [
+            {
+                "inputs": [],
+                "name": "claim",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function",
+            },
+            {
+                "inputs": [{ "internalType": "address", "name": "", "type": "address" }],
+                "name": "hasClaimed",
+                "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }],
+                "stateMutability": "view",
+                "type": "function",
+            },
+            {
+                "inputs": [],
+                "name": "claimAmount",
+                "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+                "stateMutability": "view",
+                "type": "function",
+            },
+        ];
+
+        // Default configuration
+        const defaultConfig = {
+            app_title: "MERG AIRDROP",
+            contract_address: "0xD6E9CAE7143Befa83204325F9e62040645ef350E",
+            claim_description: "Connect your wallet to claim your MERG tokens!"
+        };
+
+        // Global state
+        let provider = null;
+        let signer = null;
+        let contract = null;
+        let userAccount = null;
+        let isLoading = false;
+
+        // Staking contract configuration
+        const STAKING_CONTRACT_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b7";
+        const MERG_TOKEN_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b7";
+
+        const STAKING_ABI = [
+            {
+                "inputs": [{"internalType": "uint256", "name": "amount", "type": "uint256"}],
+                "name": "stake",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "uint256", "name": "amount", "type": "uint256"}],
+                "name": "withdraw",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "claimReward",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "address", "name": "account", "type": "address"}],
+                "name": "balanceOf",
+                "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "address", "name": "account", "type": "address"}],
+                "name": "earned",
+                "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        const MERG_TOKEN_ABI = [
+            {
+                "inputs": [{"internalType": "address", "name": "account", "type": "address"}],
+                "name": "balanceOf",
+                "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "address", "name": "spender", "type": "address"},
+                    {"internalType": "uint256", "name": "amount", "type": "uint256"}
+                ],
+                "name": "approve",
+                "outputs": [{"internalType": "bool", "name": "", "type": "bool"}],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "address", "name": "owner", "type": "address"},
+                    {"internalType": "address", "name": "spender", "type": "address"}
+                ],
+                "name": "allowance",
+                "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "address", "name": "to", "type": "address"},
+                    {"internalType": "uint256", "name": "amount", "type": "uint256"}
+                ],
+                "name": "transfer",
+                "outputs": [{"internalType": "bool", "name": "", "type": "bool"}],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            }
+        ];
+
+        let stakingContract = null;
+        let tokenContract = null;
+
+        // Current page state
+        let currentPage = 'home';
+
+        // Initialize Elements SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange: async (config) => {
+                    document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+                    document.getElementById('claim-description').textContent = config.claim_description || defaultConfig.claim_description;
+                },
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.primary_color || "#00ffff",
+                            set: (value) => {
+                                config.primary_color = value;
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_color || "#ff00ff",
+                            set: (value) => {
+                                config.secondary_color = value;
+                                window.elementSdk.setConfig({ secondary_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.accent_color || "#00ff66",
+                            set: (value) => {
+                                config.accent_color = value;
+                                window.elementSdk.setConfig({ accent_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: {
+                        get: () => config.font_family || "Inter",
+                        set: (value) => {
+                            config.font_family = value;
+                            window.elementSdk.setConfig({ font_family: value });
+                        }
+                    },
+                    fontSizeable: {
+                        get: () => config.font_size || 16,
+                        set: (value) => {
+                            config.font_size = value;
+                            window.elementSdk.setConfig({ font_size: value });
+                        }
+                    }
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["app_title", config.app_title || defaultConfig.app_title],
+                    ["contract_address", config.contract_address || defaultConfig.contract_address],
+                    ["claim_description", config.claim_description || defaultConfig.claim_description]
+                ])
+            });
+        }
+
+        // Utility functions
+        function showMessage(message, type = 'info') {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.className = `status-${type}`;
+            statusDiv.textContent = message;
+            
+            // Animate message appearance
+            gsap.fromTo(statusDiv, 
+                { opacity: 0, y: 20 },
+                { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.7)" }
+            );
+        }
+
+        function setLoading(elementId, loading, loadingText = 'Loading...') {
+            const element = document.getElementById(elementId);
+            if (loading) {
+                element.innerHTML = `<span class="loading-spinner"></span>${loadingText}`;
+                element.disabled = true;
+            } else {
+                element.disabled = false;
+            }
+        }
+
+        // Wallet connection
+        async function connectWallet() {
+            if (!window.ethereum) {
+                showMessage('Please install MetaMask or another Web3 wallet', 'error');
+                return;
+            }
+
+            try {
+                setLoading('connect-btn', true, 'Connecting...');
+                
+                // Request account access
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                
+                // Create provider and signer
+                provider = new ethers.BrowserProvider(window.ethereum);
+                signer = await provider.getSigner();
+                const network = await provider.getNetwork();
+
+                // Switch to Optimism if needed
+                if (network.chainId !== 10n) {
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_switchEthereumChain',
+                            params: [{ chainId: '0xa' }], // Optimism chainId in hex
+                        });
+                        // Recreate provider after network switch
+                        provider = new ethers.BrowserProvider(window.ethereum);
+                        signer = await provider.getSigner();
+                    } catch (switchError) {
+                        if (switchError.code === 4902) {
+                            // Add Optimism network
+                            await window.ethereum.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [{
+                                    chainId: '0xa',
+                                    chainName: 'Optimism',
+                                    nativeCurrency: {
+                                        name: 'Ethereum',
+                                        symbol: 'ETH',
+                                        decimals: 18
+                                    },
+                                    rpcUrls: ['https://mainnet.optimism.io'],
+                                    blockExplorerUrls: ['https://optimistic.etherscan.io']
+                                }]
+                            });
+                            provider = new ethers.BrowserProvider(window.ethereum);
+                            signer = await provider.getSigner();
+                        }
+                    }
+                }
+
+                userAccount = await signer.getAddress();
+                const contractAddress = window.elementSdk?.config?.contract_address || defaultConfig.contract_address;
+                contract = new ethers.Contract(contractAddress, AIRDROP_ABI, signer);
+
+                // Update UI
+                document.getElementById('connected-address').textContent = 
+                    `Connected: ${userAccount.slice(0, 6)}...${userAccount.slice(-4)}`;
+                
+                // Load airdrop data
+                await loadAirdropData();
+                
+                // Show claim section with animation
+                document.getElementById('connect-section').classList.add('hidden');
+                document.getElementById('claim-section').classList.remove('hidden');
+                
+                gsap.fromTo('#claim-section', 
+                    { opacity: 0, scale: 0.8 },
+                    { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.7)" }
+                );
+
+                showMessage('Wallet connected successfully!', 'success');
+                animateCardSuccess();
+
+            } catch (error) {
+                console.error('Connection error:', error);
+                showMessage('Failed to connect wallet: ' + error.message, 'error');
+            } finally {
+                document.getElementById('connect-btn').innerHTML = 'Connect Wallet';
+                document.getElementById('connect-btn').disabled = false;
+            }
+        }
+
+        // Load airdrop data
+        async function loadAirdropData() {
+            if (!contract || !userAccount) return;
+
+            try {
+                // Check if user has already claimed
+                const hasClaimed = await contract.hasClaimed(userAccount);
+                
+                // Get claim amount
+                const claimAmount = await contract.claimAmount();
+                const formattedAmount = ethers.formatUnits(claimAmount, 18);
+                
+                document.getElementById('claim-amount').textContent = parseFloat(formattedAmount).toFixed(2);
+
+                if (hasClaimed) {
+                    document.getElementById('claim-button-container').classList.add('hidden');
+                    document.getElementById('claimed-container').classList.remove('hidden');
+                    
+                    gsap.fromTo('#claimed-container', 
+                        { opacity: 0, scale: 0.5 },
+                        { opacity: 1, scale: 1, duration: 1, ease: "elastic.out(1, 0.3)" }
+                    );
+                }
+
+            } catch (error) {
+                console.error('Error loading airdrop data:', error);
+                showMessage('Error loading airdrop data: ' + error.message, 'error');
+            }
+        }
+
+        // Claim airdrop
+        async function claimAirdrop() {
+            if (!contract) {
+                showMessage('Connect wallet first!', 'error');
+                return;
+            }
+
+            try {
+                setLoading('claim-btn', true, 'Claiming...');
+                showMessage('Processing transaction...', 'info');
+
+                const tx = await contract.claim();
+                showMessage('Transaction submitted! Waiting for confirmation...', 'info');
+                
+                await tx.wait();
+                
+                showMessage('✅ Airdrop claimed successfully!', 'success');
+                
+                // Update UI to show claimed state
+                document.getElementById('claim-button-container').classList.add('hidden');
+                document.getElementById('claimed-container').classList.remove('hidden');
+                
+                // Animate success
+                animateClaimSuccess();
+                
+            } catch (error) {
+                console.error('Claim error:', error);
+                if (error.message.includes('already claimed')) {
+                    showMessage('❌ You have already claimed your airdrop', 'error');
+                } else {
+                    showMessage('❌ Transaction failed: ' + error.message, 'error');
+                }
+            } finally {
+                document.getElementById('claim-btn').innerHTML = 'Claim Airdrop';
+                document.getElementById('claim-btn').disabled = false;
+            }
+        }
+
+        // Animation functions
+        function initAnimations() {
+            // Create energy particles
+            const particlesContainer = document.getElementById('particles');
+            const colors = ['', 'pink', 'green'];
+            
+            for (let i = 0; i < 60; i++) {
+                const particle = document.createElement('div');
+                particle.className = `energy-particle ${colors[Math.floor(Math.random() * colors.length)]}`;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particlesContainer.appendChild(particle);
+
+                // Animate particles with GSAP
+                gsap.to(particle, {
+                    x: (Math.random() - 0.5) * 300,
+                    y: (Math.random() - 0.5) * 300,
+                    duration: Math.random() * 15 + 10,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+
+                gsap.to(particle, {
+                    opacity: Math.random() * 0.8 + 0.2,
+                    scale: Math.random() * 0.5 + 0.5,
+                    duration: Math.random() * 4 + 2,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "power2.inOut"
+                });
+            }
+
+            // Animate main elements on load
+            gsap.fromTo('.title', 
+                { opacity: 0, scale: 0.5, y: -100 },
+                { opacity: 1, scale: 1, y: 0, duration: 2, ease: "elastic.out(1, 0.3)" }
+            );
+
+            gsap.fromTo('.airdrop-card', 
+                { opacity: 0, scale: 0.8, y: 50 },
+                { opacity: 1, scale: 1, y: 0, duration: 1.5, delay: 0.5, ease: "back.out(1.7)" }
+            );
+        }
+
+        function animateButtonClick(buttonId) {
+            const button = document.getElementById(buttonId);
+            gsap.to(button, {
+                scale: 0.95,
+                duration: 0.1,
+                yoyo: true,
+                repeat: 1,
+                ease: "power2.inOut"
+            });
+        }
+
+        function animateCardSuccess() {
+            gsap.to('.airdrop-card', {
+                scale: 1.05,
+                duration: 0.3,
+                yoyo: true,
+                repeat: 1,
+                ease: "back.out(1.7)"
+            });
+        }
+
+        function animateClaimSuccess() {
+            // Particle explosion effect
+            const card = document.getElementById('main-card');
+            const rect = card.getBoundingClientRect();
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.left = rect.left + rect.width / 2 + 'px';
+                particle.style.top = rect.top + rect.height / 2 + 'px';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = '#00ff66';
+                particle.style.borderRadius = '50%';
+                particle.style.boxShadow = '0 0 10px #00ff66';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '1000';
+                document.body.appendChild(particle);
+
+                gsap.to(particle, {
+                    x: (Math.random() - 0.5) * 400,
+                    y: (Math.random() - 0.5) * 400,
+                    opacity: 0,
+                    scale: 0,
+                    duration: 2,
+                    ease: "power2.out",
+                    onComplete: () => particle.remove()
+                });
+            }
+
+            // Card celebration animation
+            gsap.to('.airdrop-card', {
+                scale: 1.1,
+                duration: 0.5,
+                yoyo: true,
+                repeat: 1,
+                ease: "elastic.out(1, 0.3)"
+            });
+        }
+
+        // Staking wallet connection
+        async function connectStakingWallet() {
+            if (!window.ethereum) {
+                showStakingMessage('Please install MetaMask or another Web3 wallet', 'error');
+                return;
+            }
+
+            try {
+                setStakingLoading('staking-connect-btn', true, 'Connecting...');
+                
+                // Request account access
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                
+                // Create provider and signer
+                provider = new ethers.BrowserProvider(window.ethereum);
+                signer = await provider.getSigner();
+                const network = await provider.getNetwork();
+
+                // Switch to Optimism if needed
+                if (network.chainId !== 10n) {
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_switchEthereumChain',
+                            params: [{ chainId: '0xa' }],
+                        });
+                        provider = new ethers.BrowserProvider(window.ethereum);
+                        signer = await provider.getSigner();
+                    } catch (switchError) {
+                        if (switchError.code === 4902) {
+                            await window.ethereum.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [{
+                                    chainId: '0xa',
+                                    chainName: 'Optimism',
+                                    nativeCurrency: {
+                                        name: 'Ethereum',
+                                        symbol: 'ETH',
+                                        decimals: 18
+                                    },
+                                    rpcUrls: ['https://mainnet.optimism.io'],
+                                    blockExplorerUrls: ['https://optimistic.etherscan.io']
+                                }]
+                            });
+                            provider = new ethers.BrowserProvider(window.ethereum);
+                            signer = await provider.getSigner();
+                        }
+                    }
+                }
+
+                userAccount = await signer.getAddress();
+                
+                // Initialize contracts
+                stakingContract = new ethers.Contract(STAKING_CONTRACT_ADDRESS, STAKING_ABI, signer);
+                tokenContract = new ethers.Contract(MERG_TOKEN_ADDRESS, MERG_TOKEN_ABI, signer);
+
+                // Update UI
+                document.getElementById('staking-connect-section').classList.add('hidden');
+                document.getElementById('staking-interface').classList.remove('hidden');
+                document.getElementById('staking-contract-address-input').value = STAKING_CONTRACT_ADDRESS;
+                
+                gsap.fromTo('#staking-interface', 
+                    { opacity: 0, scale: 0.8 },
+                    { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.7)" }
+                );
+
+                showStakingMessage('Wallet connected successfully!', 'success');
+                animateStakingCardSuccess();
+                await updateStakingBalances();
+
+            } catch (error) {
+                console.error('Staking connection error:', error);
+                showStakingMessage('Failed to connect wallet: ' + error.message, 'error');
+            } finally {
+                document.getElementById('staking-connect-btn').innerHTML = 'Connect Wallet';
+                document.getElementById('staking-connect-btn').disabled = false;
+            }
+        }
+
+        // Staking utility functions
+        function showStakingMessage(message, type = 'info') {
+            const alertsContainer = document.getElementById('staking-alerts-container');
+            const alert = document.createElement('div');
+            alert.className = `status-${type}`;
+            alert.textContent = message;
+            alert.style.margin = '1rem 0';
+            alertsContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        function setStakingLoading(elementId, loading, loadingText = 'Loading...') {
+            const element = document.getElementById(elementId);
+            if (loading) {
+                element.innerHTML = `<span class="loading-spinner"></span>${loadingText}`;
+                element.disabled = true;
+            } else {
+                element.disabled = false;
+            }
+        }
+
+        function animateStakingCardSuccess() {
+            gsap.to('.staking-card', {
+                scale: 1.05,
+                duration: 0.3,
+                yoyo: true,
+                repeat: 1,
+                ease: "back.out(1.7)",
+                stagger: 0.1
+            });
+        }
+
+        // Update staking balances
+        async function updateStakingBalances() {
+            if (!stakingContract || !tokenContract || !userAccount) return;
+
+            try {
+                // Get MERG token balance
+                const tokenBalance = await tokenContract.balanceOf(userAccount);
+                document.getElementById('staking-token-balance').textContent = parseFloat(ethers.formatUnits(tokenBalance, 18)).toFixed(2);
+
+                // Get staked balance
+                const stakedBalance = await stakingContract.balanceOf(userAccount);
+                document.getElementById('staking-staked-balance').textContent = parseFloat(ethers.formatUnits(stakedBalance, 18)).toFixed(2);
+
+                // Get earned rewards
+                const earnedRewards = await stakingContract.earned(userAccount);
+                document.getElementById('staking-earned-rewards').textContent = parseFloat(ethers.formatUnits(earnedRewards, 18)).toFixed(2);
+
+                // Check allowance for staking
+                const stakeAmount = document.getElementById('staking-stake-amount').value;
+                if (stakeAmount && parseFloat(stakeAmount) > 0) {
+                    const allowance = await tokenContract.allowance(userAccount, STAKING_CONTRACT_ADDRESS);
+                    const requiredAmount = ethers.parseUnits(stakeAmount, 18);
+                    
+                    if (allowance < requiredAmount) {
+                        document.getElementById('staking-approve-btn').style.display = 'block';
+                        document.getElementById('staking-stake-btn').style.display = 'none';
+                    } else {
+                        document.getElementById('staking-approve-btn').style.display = 'none';
+                        document.getElementById('staking-stake-btn').style.display = 'block';
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error updating staking balances:', error);
+                showStakingMessage('Error fetching balances: ' + error.message, 'error');
+            }
+        }
+
+        // Staking functions
+        async function approveStakingTokens() {
+            const amount = document.getElementById('staking-stake-amount').value;
+            if (!amount || parseFloat(amount) <= 0) {
+                showStakingMessage('Please enter a valid amount to approve', 'error');
+                return;
+            }
+
+            try {
+                setStakingLoading('staking-approve-btn', true, 'Approving...');
+                const amountWei = ethers.parseUnits(amount, 18);
+                const tx = await tokenContract.approve(STAKING_CONTRACT_ADDRESS, amountWei);
+                
+                showStakingMessage('Approval transaction submitted...', 'info');
+                await tx.wait();
+                
+                showStakingMessage('MERG tokens approved successfully!', 'success');
+                animateStakingCardSuccess();
+                await updateStakingBalances();
+
+            } catch (error) {
+                console.error('Staking approval error:', error);
+                showStakingMessage('Approval failed: ' + error.message, 'error');
+            } finally {
+                document.getElementById('staking-approve-btn').innerHTML = 'Approve Tokens First';
+                document.getElementById('staking-approve-btn').disabled = false;
+            }
+        }
+
+        async function stakeTokens() {
+            const amount = document.getElementById('staking-stake-amount').value;
+            if (!amount || parseFloat(amount) <= 0) {
+                showStakingMessage('Please enter a valid amount to stake', 'error');
+                return;
+            }
+
+            try {
+                setStakingLoading('staking-stake-btn', true, 'Staking...');
+                const amountWei = ethers.parseUnits(amount, 18);
+                const tx = await stakingContract.stake(amountWei);
+                
+                showStakingMessage('Staking transaction submitted...', 'info');
+                await tx.wait();
+                
+                showStakingMessage('MERG tokens staked successfully!', 'success');
+                document.getElementById('staking-stake-amount').value = '';
+                animateStakingCardSuccess();
+                await updateStakingBalances();
+
+            } catch (error) {
+                console.error('Staking error:', error);
+                showStakingMessage('Staking failed: ' + error.message, 'error');
+            } finally {
+                document.getElementById('staking-stake-btn').innerHTML = 'Stake Tokens';
+                document.getElementById('staking-stake-btn').disabled = false;
+            }
+        }
+
+        async function claimStakingRewards() {
+            try {
+                setStakingLoading('staking-claim-rewards-btn', true, 'Claiming...');
+                const tx = await stakingContract.claimReward();
+                
+                showStakingMessage('Claim transaction submitted...', 'info');
+                await tx.wait();
+                
+                showStakingMessage('Rewards claimed successfully!', 'success');
+                animateStakingCardSuccess();
+                await updateStakingBalances();
+
+            } catch (error) {
+                console.error('Staking claim error:', error);
+                showStakingMessage('Claim failed: ' + error.message, 'error');
+            } finally {
+                document.getElementById('staking-claim-rewards-btn').innerHTML = 'Claim Rewards';
+                document.getElementById('staking-claim-rewards-btn').disabled = false;
+            }
+        }
+
+        async function withdrawStakedTokens() {
+            const amount = document.getElementById('staking-withdraw-amount').value;
+            if (!amount || parseFloat(amount) <= 0) {
+                showStakingMessage('Please enter a valid amount to withdraw', 'error');
+                return;
+            }
+
+            try {
+                setStakingLoading('staking-withdraw-btn', true, 'Withdrawing...');
+                const amountWei = ethers.parseUnits(amount, 18);
+                const tx = await stakingContract.withdraw(amountWei);
+                
+                showStakingMessage('Withdrawal transaction submitted...', 'info');
+                await tx.wait();
+                
+                showStakingMessage('Tokens withdrawn successfully!', 'success');
+                document.getElementById('staking-withdraw-amount').value = '';
+                animateStakingCardSuccess();
+                await updateStakingBalances();
+
+            } catch (error) {
+                console.error('Staking withdrawal error:', error);
+                showStakingMessage('Withdrawal failed: ' + error.message, 'error');
+            } finally {
+                document.getElementById('staking-withdraw-btn').innerHTML = 'Withdraw Staked Tokens';
+                document.getElementById('staking-withdraw-btn').disabled = false;
+            }
+        }
+
+        async function transferStakingTokens() {
+            const to = document.getElementById('staking-transfer-to').value;
+            const amount = document.getElementById('staking-transfer-amount').value;
+            
+            if (!to || !ethers.isAddress(to)) {
+                showStakingMessage('Please enter a valid recipient address', 'error');
+                return;
+            }
+            
+            if (!amount || parseFloat(amount) <= 0) {
+                showStakingMessage('Please enter a valid amount to transfer', 'error');
+                return;
+            }
+
+            try {
+                setStakingLoading('staking-transfer-btn', true, 'Transferring...');
+                const statusDiv = document.getElementById('staking-transfer-status');
+                statusDiv.classList.remove('hidden');
+                statusDiv.className = 'status-info';
+                statusDiv.textContent = 'Preparing transfer...';
+                
+                const amountWei = ethers.parseUnits(amount, 18);
+                const tx = await tokenContract.transfer(to, amountWei);
+                
+                statusDiv.textContent = `⏳ Pending: ${tx.hash.slice(0, 10)}...`;
+                showStakingMessage('Transfer transaction submitted...', 'info');
+                
+                await tx.wait();
+                
+                statusDiv.className = 'status-success';
+                statusDiv.textContent = '✅ Transfer confirmed!';
+                showStakingMessage('MERG tokens transferred successfully!', 'success');
+                
+                // Clear form
+                document.getElementById('staking-transfer-to').value = '';
+                document.getElementById('staking-transfer-amount').value = '';
+                
+                await updateStakingBalances();
+
+            } catch (error) {
+                console.error('Staking transfer error:', error);
+                const statusDiv = document.getElementById('staking-transfer-status');
+                statusDiv.className = 'status-error';
+                statusDiv.textContent = `❌ ${error.reason || error.message}`;
+                showStakingMessage('Transfer failed: ' + error.message, 'error');
+            } finally {
+                document.getElementById('staking-transfer-btn').innerHTML = 'Send MERG Tokens';
+                document.getElementById('staking-transfer-btn').disabled = false;
+            }
+        }
+
+        // Event listeners
+        document.getElementById('connect-btn').addEventListener('click', (e) => {
+            animateButtonClick('connect-btn');
+            connectWallet();
+        });
+
+        document.getElementById('claim-btn').addEventListener('click', (e) => {
+            animateButtonClick('claim-btn');
+            claimAirdrop();
+        });
+
+        // Staking event listeners
+        document.getElementById('staking-connect-btn').addEventListener('click', (e) => {
+            animateButtonClick('staking-connect-btn');
+            connectStakingWallet();
+        });
+
+        document.getElementById('staking-stake-btn').addEventListener('click', (e) => {
+            animateButtonClick('staking-stake-btn');
+            stakeTokens();
+        });
+
+        document.getElementById('staking-approve-btn').addEventListener('click', (e) => {
+            animateButtonClick('staking-approve-btn');
+            approveStakingTokens();
+        });
+
+        document.getElementById('staking-claim-rewards-btn').addEventListener('click', (e) => {
+            animateButtonClick('staking-claim-rewards-btn');
+            claimStakingRewards();
+        });
+
+        document.getElementById('staking-withdraw-btn').addEventListener('click', (e) => {
+            animateButtonClick('staking-withdraw-btn');
+            withdrawStakedTokens();
+        });
+
+        document.getElementById('staking-transfer-btn').addEventListener('click', (e) => {
+            animateButtonClick('staking-transfer-btn');
+            transferStakingTokens();
+        });
+
+        // Update approval status when stake amount changes
+        document.getElementById('staking-stake-amount').addEventListener('input', async () => {
+            if (tokenContract && userAccount) {
+                await updateStakingBalances();
+            }
+        });
+
+        // Navigation functions
+        function navigateToPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            
+            // Show target page
+            document.getElementById(`${page}-page`).classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+            
+            // Animate page transition
+            gsap.fromTo(`#${page}-page`, 
+                { opacity: 0, y: 30 },
+                { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
+            );
+            
+            currentPage = page;
+            
+            // Start balance updates if on staking page and wallet is connected
+            if (page === 'staking' && userAccount && stakingContract) {
+                updateStakingBalances();
+                // Set up periodic updates
+                if (window.stakingUpdateInterval) {
+                    clearInterval(window.stakingUpdateInterval);
+                }
+                window.stakingUpdateInterval = setInterval(updateStakingBalances, 30000);
+            } else if (window.stakingUpdateInterval) {
+                clearInterval(window.stakingUpdateInterval);
+            }
+        }
+
+        // Navigation event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const page = e.target.getAttribute('data-page');
+                    navigateToPage(page);
+                    
+                    // Animate button click
+                    gsap.to(e.target, {
+                        scale: 0.95,
+                        duration: 0.1,
+                        yoyo: true,
+                        repeat: 1,
+                        ease: "power2.inOut"
+                    });
+                });
+            });
+        });
+
+        // Initialize with default config
+        if (window.elementSdk?.config) {
+            document.getElementById('app-title').textContent = window.elementSdk.config.app_title || defaultConfig.app_title;
+            document.getElementById('claim-description').textContent = window.elementSdk.config.claim_description || defaultConfig.claim_description;
+        } else {
+            document.getElementById('app-title').textContent = defaultConfig.app_title;
+            document.getElementById('claim-description').textContent = defaultConfig.claim_description;
+        }
+
+        // Initialize animations when page loads
+        document.addEventListener('DOMContentLoaded', initAnimations);
+
+        // Add hidden class utility
+        const style = document.createElement('style');
+        style.textContent = '.hidden { display: none !important; }';
+        document.head.appendChild(style);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'995ba09383b2db24',t:'MTc2MTY2NzAyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
